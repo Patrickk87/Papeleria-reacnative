@@ -1,5 +1,6 @@
 import {
   Image,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,6 +11,7 @@ import { useRoute, type RouteProp } from '@react-navigation/native';
 
 import { products } from '../data/products';
 import { COLORS, SPACING, TYPOGRAPHY } from '../theme';
+import { useSavedStore } from '../stores/savedStore';
 
 import type { HomeStackParamList } from '../navigation/types';
 
@@ -20,10 +22,32 @@ export default function DetailScreen(): React.JSX.Element {
 
   const product = products.find((item) => item.id === id);
 
+  const isSaved = useSavedStore((state) =>
+    state.savedItems.some((item) => item.id === id),
+  );
+
+  const addItem = useSavedStore((state) => state.addItem);
+  const removeItem = useSavedStore((state) => state.removeItem);
+
+  const handleToggleSaved = (): void => {
+    if (!product) {
+      return;
+    }
+
+    if (isSaved) {
+      removeItem(product.id);
+    } else {
+      addItem(product);
+    }
+  };
+
   if (!product) {
     return (
       <View style={styles.emptyContainer}>
-        <Text style={styles.emptyTitle}>Producto no encontrado</Text>
+        <Text style={styles.emptyTitle}>
+          Producto no encontrado
+        </Text>
+
         <Text style={styles.description}>
           No pudimos encontrar la información de este producto.
         </Text>
@@ -40,7 +64,9 @@ export default function DetailScreen(): React.JSX.Element {
       />
 
       <View style={styles.content}>
-        <Text style={styles.category}>{product.category}</Text>
+        <Text style={styles.category}>
+          {product.category}
+        </Text>
 
         <Text style={styles.title}>{name}</Text>
 
@@ -49,14 +75,30 @@ export default function DetailScreen(): React.JSX.Element {
         </Text>
 
         <Text style={styles.sectionTitle}>Descripción</Text>
+
         <Text style={styles.description}>
           {product.description}
         </Text>
 
         <Text style={styles.sectionTitle}>Disponibilidad</Text>
+
         <Text style={styles.stock}>
           {`${product.stock} unidades disponibles`}
         </Text>
+
+        <Pressable
+          style={({ pressed }) => [
+            styles.saveButton,
+            isSaved && styles.savedButton,
+            pressed && styles.buttonPressed,
+          ]}
+          onPress={handleToggleSaved}
+          accessibilityRole="button"
+        >
+          <Text style={styles.saveButtonText}>
+            {isSaved ? 'Quitar de guardados' : 'Guardar producto'}
+          </Text>
+        </Pressable>
 
         <Text style={styles.productId}>
           {`Código del producto: ${product.id}`}
@@ -112,6 +154,24 @@ const styles = StyleSheet.create({
     color: COLORS.stock,
     fontSize: TYPOGRAPHY.body,
     fontWeight: '600',
+  },
+  saveButton: {
+    backgroundColor: COLORS.primary,
+    padding: SPACING.lg,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: SPACING.xxl,
+  },
+  savedButton: {
+    backgroundColor: COLORS.danger,
+  },
+  buttonPressed: {
+    opacity: 0.75,
+  },
+  saveButtonText: {
+    color: COLORS.surface,
+    fontSize: TYPOGRAPHY.body,
+    fontWeight: '700',
   },
   productId: {
     color: COLORS.muted,

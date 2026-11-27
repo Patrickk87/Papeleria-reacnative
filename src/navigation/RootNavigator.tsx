@@ -1,6 +1,9 @@
+
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
+
+import { useSavedStore } from '../stores/savedStore';
 
 import HomeScreen from '../screens/HomeScreen';
 import DetailScreen from '../screens/DetailScreen';
@@ -47,6 +50,10 @@ function HomeStackNavigator(): React.JSX.Element {
 }
 
 export function RootNavigator(): React.JSX.Element {
+  const savedCount = useSavedStore(
+    (state) => state.savedItems.length,
+  );
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -54,6 +61,16 @@ export function RootNavigator(): React.JSX.Element {
 
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.textSecondary,
+
+        tabBarBadge:
+          route.name === 'Favorites' && savedCount > 0
+            ? savedCount
+            : undefined,
+
+        tabBarBadgeStyle: {
+          backgroundColor: COLORS.primary,
+          color: COLORS.surface,
+        },
 
         tabBarStyle: {
           backgroundColor: COLORS.surface,
